@@ -1,0 +1,29 @@
+# Node modules
+node_modules/
+dist/
+release/
+build/
+*.log
+*.sqlite
+*.db
+*.db-journal
+*.db-wal
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment variables
+.env
+.env.local
+
+# Temp/Debug files
+debug.txt
+tmp/
+stitch_cloudsight_login_screen/
