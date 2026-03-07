@@ -14,11 +14,13 @@
 
 I built this project to explore the intersection of **Cloud Infrastructure** and **Native Desktop Development**. The goal was to bridge the gap between disparate cloud consoles and common monitoring needs into a single, cohesive experience.
 
-### 🧠 Learning Objectives
-- **Multi-Cloud APIs:** Deep dive into AWS CloudWatch, Azure Monitor, and Google Cloud SDKs.
-- **System Architecture:** Designing a decoupled main/renderer process flow in Electron.
-- **State Management:** Handling real-time time-series data with React and indexing for performance.
-- **Security:** Implementing secure credential management using OS-native keychains.
+### 🧠 Learning Journey
+This project was a hands-on exploration into new technical domains:
+- **Cloud Engineering:** Learning how to interface with diverse cloud APIs and standardizing telemetry data.
+- **Modern Frameworks:** Mastering **React 19** and **Electron** to build a high-performance desktop experience.
+- **Architectural Patterns:** Implementing the **Main/Renderer separation** profile and secure IPC communication.
+- **Native Integration:** Using OS-native components like the **System Tray** and **Keychain** for a professional feel.
+
 
 ---
 
