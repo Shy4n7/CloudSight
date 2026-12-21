@@ -22,7 +22,7 @@ function LoginPage({ onLogin }) {
             }
             const result = await api.loginUser(username, password);
             if (result.success) {
-                onLogin(result);
+                onLogin({ token: result.token, ...result.user });
             } else {
                 setError(result.error || 'Login failed.');
             }

@@ -1,99 +1,84 @@
-# ☁️ CloudSight
+# CloudSight
 
-[![Electron](https://img.shields.io/badge/Electron-28.3-blue?logo=electron&logoColor=white)](https://www.electronjs.org/)
-[![React](https://img.shields.io/badge/React-19.0-blue?logo=react&logoColor=white)](https://react.dev/)
-[![SQLite](https://img.shields.io/badge/SQLite-3.x-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Style](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+**A desktop dashboard for watching CPU use across AWS, Azure and Google Cloud, built with Electron and React.**
 
-**CloudSight** is a high-performance multi-cloud resource monitoring dashboard. It provides a unified interface to visualize, alert, and analyze infrastructure across AWS, Azure, and GCP, all from a native desktop application.
+![Dashboard showing CPU history and trend for a demo AWS instance](docs/dashboard.png)
 
----
+*The dashboard with the built-in demo data.*
 
-## 🚀 Why CloudSight?
+**Project status:** the app runs on demo data. The three cloud collectors are written and unit tested, but the app does not list your instances yet, so it does not collect live metrics.
 
-I built this project to explore the intersection of **Cloud Infrastructure** and **Native Desktop Development**. The goal was to bridge the gap between disparate cloud consoles and common monitoring needs into a single, cohesive experience.
+## Features
 
-### 🧠 Learning Journey
-This project was a hands-on exploration into new technical domains:
-- **Cloud Engineering:** Learning how to interface with diverse cloud APIs and standardizing telemetry data.
-- **Modern Frameworks:** Mastering **React 19** and **Electron** to build a high-performance desktop experience.
-- **Architectural Patterns:** Implementing the **Main/Renderer separation** profile and secure IPC communication.
-- **Native Integration:** Using OS-native components like the **System Tray** and **Keychain** for a professional feel.
+- **One view for three clouds**, with a CPU chart and 7-day trend for each instance
+- **Alerts that avoid noise**: a cooldown between notifications, and several normal readings before an alert closes
+- **Credentials kept in the system keychain**, not in files or the database
+- **Local accounts** with admin and viewer roles, and hashed passwords
+- **CSV export** of stored metrics
+- **System tray icon** that shows the current alert state
 
+## How it works
 
----
+```mermaid
+flowchart LR
+    A[React interface] -->|Safe preload bridge| B[Electron main process]
+    B --> C[Collectors: AWS, Azure, GCP]
+    B --> D[(SQLite)]
+    B --> E[System keychain]
+    C --> D
+    D --> F[Alert and trend engines]
+    F --> G[Tray and notifications]
+```
 
-## ✨ Key Features
+- The interface cannot reach Node.js directly. It can only call the functions listed in `preload.js`.
+- Each cloud account is polled separately, so one failure does not stop the others.
+- Failed cloud requests are retried with increasing delays.
 
-- **🌐 Provider Agnostic:** Unified view for AWS EC2, Azure VMs, and GCP Compute instances.
-- **📈 Real-time Analytics:** Reactive charts showing CPU, Memory, and Disk trends.
-- **🚨 Intelligent Alerting:** Threshold-based incident detection with recovery-streak logic to prevent "flapping" alerts.
-- **🛡️ Secure By Design:** OS-level keychain integration (Windows Credential Manager) for cloud API keys.
-- **📂 Compliance Export:** One-click CSV export for historical metric auditing.
-- **🌓 Adaptive UI:** Sleek, modern dashboard with dark/light mode support.
+## Tech stack
 
----
+Electron, React 19, Vite, Recharts, Tailwind CSS (loaded from its CDN), SQLite (better-sqlite3), keytar, AWS, Azure and Google Cloud SDKs, Jest
 
-## 🛠️ Technical Stack
+## How to run
 
-- **Frontend:** React 19, Recharts (Time-series visualization), Tailwind CSS (Layout).
-- **Backend:** Electron (Main Process), Node.js.
-- **Database:** SQLite (Better-SQLite3) with Write-Ahead Logging (WAL) for high concurrency.
-- **Security:** `electron-keytar` for AES-encrypted credential storage.
-- **Build System:** Vite for lightning-fast HMR and bundling.
+You need Node.js 20 or newer. On Linux, also install `libsecret`.
 
----
+```bash
+git clone https://github.com/Shy4n7/CloudSight.git
+cd CloudSight
+npm install
+npx electron-builder install-app-deps
+npm run dev
+```
 
-## ⚙️ Installation & Setup
+Sign in with the demo account: `admin` / `admin123`.
 
-1. **Clone the Repo:**
-   ```bash
-   git clone https://github.com/Shy4n7/CloudSight.git
-   cd CloudSight
-   ```
+To build the Windows installer, run `npm run build`.
 
-2. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+### Run the tests
 
-3. **Rebuild Native Modules:**
-   ```bash
-   npx electron-builder install-app-deps
-   ```
+```bash
+npm rebuild better-sqlite3
+npm test
+```
 
-4. **Run in Development:**
-   ```bash
-   npm run dev
-   ```
+The rebuild is needed because the tests run in Node.js, not Electron. Run `npx electron-builder install-app-deps` again before you start the app.
 
-5. **Build for Production:**
-   ```bash
-   npm run build
-   ```
+## Limitations
 
----
+- **No live metrics yet.** The collectors need a list of instance IDs, and the app always passes an empty list.
+- The chart's "Live" labels also appear on demo data.
+- Only AWS credentials can be added in Settings.
+- Polling, retention and email settings cannot be saved in the app. Set them with environment variables such as `POLLING_INTERVAL_MS`; see `src/main/config.js`.
+- The app needs an internet connection for its styles and fonts.
+- Set your own `JWT_SECRET` and change the demo password before any real use.
 
-## 🔑 Default Credentials
+## What I learned
 
-- **Username:** `admin`
-- **Password:** `admin123`
+- How to keep Electron's interface and system access apart with a small preload bridge.
+- How to make different cloud APIs return the same data shape.
+- Good alerts need more than a threshold. Cooldowns and recovery checks stop repeated notifications.
+- Native modules must be built for the runtime that loads them, Node.js or Electron.
 
----
+## License
 
-## 🗺️ Future Roadmap
-
-- [ ] **AI Anomaly Detection:** Predictive trend analysis for capacity planning.
-- [ ] **Custom Plugin System:** Allow users to write their own metric collectors.
-- [ ] **Mobile Companion:** Real-time push notifications via a mobile app.
-
----
-
-## 📄 License
-
-Distributed under the **ISC License**. See `package.json` for details.
-
----
-
-Developed with ❤️ by [Shyan](https://github.com/Shy4n7)
+[MIT](LICENSE)
