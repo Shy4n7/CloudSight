@@ -110,6 +110,18 @@ function setupIpcHandlers() {
         }
     });
 
+    ipcMain.handle('credentials:testAWS', async (event, { profileName }) => {
+        try {
+            const account = getDB()
+                .prepare("SELECT region FROM cloud_accounts WHERE profile_name = ? AND provider = 'aws'")
+                .get(profileName);
+            return await credentials.validateAWSCredentials(profileName, account?.region);
+        } catch (err) {
+            logger.error('Failed to test AWS credentials', { error: err.message });
+            return { success: false, error: err.message };
+        }
+    });
+
     // 6. Analytics & Trend API
     ipcMain.handle('analytics:getTrend', async (event, { instanceId }) => {
         try {

@@ -5,6 +5,7 @@
 
 const keytar = require('keytar');
 const { CloudWatchClient, ListMetricsCommand } = require('@aws-sdk/client-cloudwatch');
+const { withRetry } = require('./collector/utils');
 const logger = require('./logger');
 
 const SERVICE_NAME = 'CloudSight';
@@ -45,21 +46,26 @@ async function deleteCredentials(provider, profileName) {
 }
 
 /**
- * Validates AWS credentials (placeholder for Azure/GCP validation).
+ * Checks the saved AWS credentials for a profile with a real CloudWatch call.
+ * @param {string} profileName
+ * @param {string} [region]
+ * @returns {Promise<{ success: boolean; error?: string }>}
  */
-async function validateAWSCredentials(accessKeyId, secretAccessKey, region = 'us-east-1') {
+async function validateAWSCredentials(profileName, region = 'us-east-1') {
+    const saved = await getCredentials('aws', profileName);
+    if (!saved) return { success: false, error: 'Credentials not found' };
+
     const client = new CloudWatchClient({
         region,
-        credentials: { accessKeyId, secretAccessKey }
+        credentials: { accessKeyId: saved.accessKeyId, secretAccessKey: saved.secretAccessKey }
     });
 
     try {
-        const command = new ListMetricsCommand({ MaxRecords: 1 });
-        await client.send(command);
-        return true;
+        await withRetry(() => client.send(new ListMetricsCommand({})));
+        return { success: true };
     } catch (err) {
-        logger.error(`AWS validation failed`, { error: err.message });
-        return false;
+        logger.error('AWS validation failed', { error: err.message });
+        return { success: false, error: err.message };
     } finally {
         client.destroy();
     }

@@ -24,7 +24,6 @@ contextBridge.exposeInMainWorld('api', {
     // 5. AWS Credentials Management
     saveAWSCredentials: (creds) => ipcRenderer.invoke('credentials:saveAWS', creds),
     testAWSCredentials: (creds) => ipcRenderer.invoke('credentials:testAWS', creds),
-    deleteAWSCredentials: (profileName) => ipcRenderer.invoke('credentials:deleteAWS', { profileName }),
 
     // 6. Analytics & Trend API
     getTrendInfo: (instanceId) => ipcRenderer.invoke('analytics:getTrend', { instanceId }),
